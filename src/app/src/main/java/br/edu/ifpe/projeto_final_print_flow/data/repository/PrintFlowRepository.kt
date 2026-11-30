@@ -94,17 +94,37 @@ class PrintFlowRepository(context: Context) {
         descricaoServico: String = ""
     ): Result<Long> {
         return try {
-            val clienteId = database.clienteDao().inserir(
-                Cliente(nome = clienteNome, telefone = telefone, email = email)
-            )
-            val servicoId = database.servicoDao().inserir(
-                Servico(
-                    nome = nomeServico,
-                    descricao = descricaoServico.ifBlank { caracteristicas },
-                    precoUnitario = precoUnitario,
-                    unidade = "unidade"
+            val clienteExistente = database.clienteDao().buscarPorNome(clienteNome)
+            val clienteId = if (clienteExistente != null) {
+                if (clienteExistente.telefone != telefone || clienteExistente.email != email) {
+                    database.clienteDao().atualizar(clienteExistente.copy(telefone = telefone, email = email))
+                }
+                clienteExistente.id
+            } else {
+                database.clienteDao().inserir(
+                    Cliente(nome = clienteNome, telefone = telefone, email = email)
                 )
-            )
+            }
+
+            // Para simplicidade, vamos apenas buscar se o serviço com mesmo nome existe
+            // Se existir e o preço for diferente, poderíamos atualizar ou criar novo. 
+            // Seguindo o plano de reutilização:
+            val servicosExistentes = database.servicoDao().sugerirServicos(nomeServico)
+            val servicoExistente = servicosExistentes.find { it.nome.equals(nomeServico, ignoreCase = true) }
+            
+            val servicoId = if (servicoExistente != null) {
+                servicoExistente.id
+            } else {
+                database.servicoDao().inserir(
+                    Servico(
+                        nome = nomeServico,
+                        descricao = descricaoServico.ifBlank { caracteristicas },
+                        precoUnitario = precoUnitario,
+                        unidade = "unidade"
+                    )
+                )
+            }
+
             val valor = precoUnitario * quantidade
             val orcamentoId = database.orcamentoDao().inserir(
                 Orcamento(
@@ -158,6 +178,16 @@ class PrintFlowRepository(context: Context) {
 
     suspend fun buscarTelefoneDoCliente(nome: String): String? {
         return database.clienteDao().buscarPorNome(nome)?.telefone
+    }
+
+    suspend fun sugerirClientes(query: String): List<Cliente> {
+        return if (query.length < 2) emptyList()
+        else database.clienteDao().sugerirClientes(query)
+    }
+
+    suspend fun sugerirServicos(query: String): List<Servico> {
+        return if (query.length < 2) emptyList()
+        else database.servicoDao().sugerirServicos(query)
     }
 
     suspend fun finalizarPedido(pedido: Pedido, orcamento: Orcamento): Result<Unit> {
