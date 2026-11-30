@@ -25,4 +25,7 @@ interface ServicoDao {
 
     @Query("SELECT * FROM servicos WHERE id = :id")
     suspend fun buscarPorId(id: Long): Servico?
+
+    @Query("SELECT * FROM servicos WHERE nome LIKE :query || '%' LIMIT 5")
+    suspend fun sugerirServicos(query: String): List<Servico>
 }
