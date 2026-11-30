@@ -28,4 +28,7 @@ interface ClienteDao {
 
     @Query("SELECT * FROM clientes WHERE nome = :nome LIMIT 1")
     suspend fun buscarPorNome(nome: String): Cliente?
+
+    @Query("SELECT * FROM clientes WHERE nome LIKE :query || '%' LIMIT 5")
+    suspend fun sugerirClientes(query: String): List<Cliente>
 }
