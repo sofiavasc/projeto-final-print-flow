@@ -2,6 +2,7 @@
 package br.edu.ifpe.projeto_final_print_flow.ui.screens.login
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -12,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -20,6 +23,7 @@ import br.edu.ifpe.projeto_final_print_flow.R
 import br.edu.ifpe.projeto_final_print_flow.data.repository.PrintFlowRepository
 import br.edu.ifpe.projeto_final_print_flow.ui.components.PrintFlowButton
 import br.edu.ifpe.projeto_final_print_flow.ui.components.PrintFlowTextField
+import br.edu.ifpe.projeto_final_print_flow.ui.format.FormatUtils
 import kotlinx.coroutines.launch
 
 @Composable
@@ -57,18 +61,31 @@ fun LoginScreen(onLoginClick: () -> Unit) {
         PrintFlowTextField(
             value = usuario,
             onValueChange = { usuario = it },
-            label = stringResource(id = R.string.user_label)
+            label = stringResource(id = R.string.user_label),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Text,
+                imeAction = ImeAction.Next
+            )
         )
         PrintFlowTextField(
             value = email,
-            onValueChange = { email = it },
-            label = stringResource(id = R.string.login_email_label)
+            onValueChange = { email = it.trim() },
+            label = stringResource(id = R.string.login_email_label),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Email,
+                imeAction = ImeAction.Next,
+                autoCorrect = false
+            )
         )
         PrintFlowTextField(
             value = senha,
             onValueChange = { senha = it },
             label = stringResource(id = R.string.password_label),
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                imeAction = ImeAction.Done
+            ),
             trailingIcon = {
                 val image = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -92,6 +109,8 @@ fun LoginScreen(onLoginClick: () -> Unit) {
                 successMessage = null
                 if (usuario.isBlank() || email.isBlank() || senha.isBlank()) {
                     errorMessage = context.getString(R.string.error_fields_required)
+                } else if (!FormatUtils.isValidEmail(email)) {
+                    errorMessage = context.getString(R.string.error_invalid_email)
                 } else if (isRegisterMode) {
                     scope.launch {
                         val result = repository.cadastrarLogin(usuario, email, senha)
