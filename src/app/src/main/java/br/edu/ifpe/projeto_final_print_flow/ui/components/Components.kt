@@ -39,7 +39,12 @@ fun PrintFlowTextField(
     modifier: Modifier = Modifier,
     visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
     keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
-    trailingIcon: @Composable (() -> Unit)? = null
+    keyboardActions: androidx.compose.foundation.text.KeyboardActions = androidx.compose.foundation.text.KeyboardActions.Default,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    isError: Boolean = false,
+    supportingText: @Composable (() -> Unit)? = null,
+    singleLine: Boolean = true,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE
 ) {
     OutlinedTextField(
         value = value,
@@ -51,7 +56,12 @@ fun PrintFlowTextField(
         shape = RoundedCornerShape(8.dp),
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
-        trailingIcon = trailingIcon
+        keyboardActions = keyboardActions,
+        trailingIcon = trailingIcon,
+        isError = isError,
+        supportingText = supportingText,
+        singleLine = singleLine,
+        maxLines = maxLines
     )
 }
 
