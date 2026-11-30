@@ -12,7 +12,20 @@
           "package_name": "br.edu.ifpe.projeto_final_print_flow"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "647099162349-9akqpuvvbb754svp32ftfnk18r0ksq8b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "br.edu.ifpe.projeto_final_print_flow",
+            "certificate_hash": "87bae74cdfc2f4627f81f1b7253b289bd4b93934"
+          }
+        },
+        {
+          "client_id": "647099162349-jnfe1je2pag12qh7detnq2kj122ok9a8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBavkRJilv-FN5C5kSF9tEzGaE0HtMJvv8"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "647099162349-jnfe1je2pag12qh7detnq2kj122ok9a8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
