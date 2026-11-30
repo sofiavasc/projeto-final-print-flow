@@ -30,17 +30,17 @@ import br.edu.ifpe.projeto_final_print_flow.ui.components.StatusBadge
 @Composable
 fun HomeScreen(
     onAddClick: () -> Unit,
-    onItemClick: (Long) -> Unit,
-    viewModel: HomeViewModel = viewModel(
+    onItemClick: (Long) -> Unit
+) {
+    val context = LocalContext.current
+    val viewModel: HomeViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                val context = LocalContext.current
                 return HomeViewModel(PrintFlowRepository(context.applicationContext)) as T
             }
         }
     )
-) {
-    val uiState by viewModel.uiState.collectAsState(initial = UiState.Carregando)
+    val uiState by viewModel.uiState.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
 
     Scaffold(
@@ -63,13 +63,24 @@ fun HomeScreen(
             }
         }
     ) { padding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(16.dp)
         ) {
-            when (uiState) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text(stringResource(id = R.string.search_hint)) },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                shape = MaterialTheme.shapes.medium
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            when (val state = uiState) {
                 is UiState.Carregando -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(text = stringResource(id = R.string.home_loading_message))
@@ -83,13 +94,12 @@ fun HomeScreen(
                 }
 
                 is UiState.Erro -> {
-                    val mensagem = (uiState as UiState.Erro).mensagem
                     Column(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = mensagem)
+                        Text(text = stringResource(id = R.string.home_error_state_message))
                         Spacer(modifier = Modifier.height(16.dp))
                         Button(onClick = { viewModel.tentarNovamente() }) {
                             Text(stringResource(id = R.string.home_retry_button))
@@ -98,36 +108,22 @@ fun HomeScreen(
                 }
 
                 is UiState.Sucesso -> {
-                    val orcamentos = (uiState as UiState.Sucesso).orcamentos
-                    val resultados = orcamentos.filter {
+                    val resultados = state.orcamentos.filter {
                         searchQuery.isBlank() ||
                             it.cliente.contains(searchQuery, ignoreCase = true) ||
                             it.servico.contains(searchQuery, ignoreCase = true)
                     }
 
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        OutlinedTextField(
-                            value = searchQuery,
-                            onValueChange = { searchQuery = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text(stringResource(id = R.string.search_hint)) },
-                            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                            shape = MaterialTheme.shapes.medium
-                        )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        if (resultados.isEmpty()) {
-                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text(text = stringResource(id = R.string.home_empty_state_message))
-                            }
-                        } else {
-                            LazyColumn(
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                items(resultados) { orcamento ->
-                                    BudgetCard(orcamento = orcamento, onClick = { onItemClick(orcamento.id) })
-                                }
+                    if (resultados.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(text = stringResource(id = R.string.empty_list_message))
+                        }
+                    } else {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(resultados) { orcamento ->
+                                BudgetCard(orcamento = orcamento, onClick = { onItemClick(orcamento.id) })
                             }
                         }
                     }
