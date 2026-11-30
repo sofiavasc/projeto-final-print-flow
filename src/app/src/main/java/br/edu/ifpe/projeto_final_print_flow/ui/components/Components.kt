@@ -7,9 +7,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import br.edu.ifpe.projeto_final_print_flow.ui.theme.PrimaryPink
+import br.edu.ifpe.projeto_final_print_flow.R
 import java.util.Locale
 
 @Composable
@@ -17,15 +18,17 @@ fun PrintFlowButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = PrimaryPink
+    containerColor: Color? = null
 ) {
+    val primaryColor = containerColor ?: colorResource(R.color.printflow_primary)
+
     Button(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp),
         shape = RoundedCornerShape(8.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = containerColor)
+        colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
     ) {
         Text(text = text, fontWeight = FontWeight.Bold)
     }
@@ -63,7 +66,7 @@ fun StatusBadge(status: String) {
         "finalizado" -> Color(0xFF007DCC)
         else -> Color.Gray
     }
-    
+
     Surface(
         color = containerColor,
         shape = RoundedCornerShape(16.dp),
