@@ -22,6 +22,7 @@ import br.edu.ifpe.projeto_final_print_flow.data.repository.PrintFlowRepository
 import br.edu.ifpe.projeto_final_print_flow.data.repository.PrintFlowStatus
 import br.edu.ifpe.projeto_final_print_flow.ui.components.PrintFlowButton
 import br.edu.ifpe.projeto_final_print_flow.ui.components.StatusBadge
+import br.edu.ifpe.projeto_final_print_flow.ui.format.FormatUtils
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,7 +69,7 @@ fun DetailsScreen(id: Long, onBackClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Total:", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("R$ ${String.format("%.2f", atual.valor)}", style = MaterialTheme.typography.headlineSmall,
+                    Text(FormatUtils.formatCurrency(atual.valor), style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -94,7 +95,7 @@ fun DetailsScreen(id: Long, onBackClick: () -> Unit) {
                                 val mensagem = Uri.encode(
                                     "Olá ${atual.cliente}, segue a proposta: ${atual.servico}, " +
                                         "quantidade ${atual.quantidade}, características: ${atual.caracteristicas}, " +
-                                        "valor R$ ${String.format("%.2f", atual.valor)}."
+                                        "valor ${FormatUtils.formatCurrency(atual.valor)}."
                                 )
                                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$telefone?text=$mensagem"))
                                 try { context.startActivity(intent) }
