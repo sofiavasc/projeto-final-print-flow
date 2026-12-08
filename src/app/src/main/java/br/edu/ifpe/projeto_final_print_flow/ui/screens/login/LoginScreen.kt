@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.text.KeyboardOptions
@@ -62,14 +63,16 @@ fun LoginScreen(onLoginClick: () -> Unit) {
             value = usuario,
             onValueChange = { usuario = it.take(80) },
             label = stringResource(id = R.string.user_label),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next)
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
+            textColor = Color(0xFF333333)
         )
         PrintFlowTextField(
             value = email,
             onValueChange = { email = it.take(254).trimStart() },
             label = stringResource(id = R.string.login_email_label),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-            isError = email.isNotBlank() && !FieldFormatters.isValidEmail(email)
+            isError = email.isNotBlank() && !FieldFormatters.isValidEmail(email),
+            textColor = Color(0xFF333333)
         )
         PrintFlowTextField(
             value = senha,
@@ -77,6 +80,7 @@ fun LoginScreen(onLoginClick: () -> Unit) {
             label = stringResource(id = R.string.password_label),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            textColor = Color(0xFF333333),
             trailingIcon = {
                 val image = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {

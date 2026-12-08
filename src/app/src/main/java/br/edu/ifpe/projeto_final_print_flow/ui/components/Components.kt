@@ -49,7 +49,8 @@ fun PrintFlowTextField(
     trailingIcon: @Composable (() -> Unit)? = null,
     isError: Boolean = false,
     supportingText: @Composable (() -> Unit)? = null,
-    singleLine: Boolean = true
+    singleLine: Boolean = true,
+    textColor: Color = MaterialTheme.colorScheme.onSurface
 ) {
     OutlinedTextField(
         value = value,
@@ -65,7 +66,11 @@ fun PrintFlowTextField(
         trailingIcon = trailingIcon,
         isError = isError,
         supportingText = supportingText,
-        singleLine = singleLine
+        singleLine = singleLine,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = textColor,
+            unfocusedTextColor = textColor
+        )
     )
 }
 
