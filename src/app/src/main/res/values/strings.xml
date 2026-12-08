@@ -35,6 +35,8 @@
     <string name="error_fields_required">Preencha os campos obrigatórios (Cliente, Telefone e Serviço).</string>
     <string name="error_invalid_quantity">Informe uma quantidade válida maior que zero.</string>
     <string name="error_invalid_price">Informe um preço unitário válido maior que zero.</string>
+    <string name="error_invalid_phone">Informe um telefone com 10 ou 11 dígitos.</string>
+    <string name="error_invalid_email">Informe um e-mail válido.</string>
     <string name="error_db">Não foi possível realizar esta operação. Tente novamente.</string>
     <string name="home_loading_message">Carregando orçamentos...</string>
     <string name="home_empty_state_message">Nenhum orçamento cadastrado ainda.</string>

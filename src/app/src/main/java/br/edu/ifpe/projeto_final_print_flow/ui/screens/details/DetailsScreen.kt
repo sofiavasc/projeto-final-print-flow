@@ -22,7 +22,9 @@ import br.edu.ifpe.projeto_final_print_flow.data.repository.PrintFlowRepository
 import br.edu.ifpe.projeto_final_print_flow.data.repository.PrintFlowStatus
 import br.edu.ifpe.projeto_final_print_flow.ui.components.PrintFlowButton
 import br.edu.ifpe.projeto_final_print_flow.ui.components.StatusBadge
+import br.edu.ifpe.projeto_final_print_flow.ui.format.FieldFormatters
 import kotlinx.coroutines.launch
+import kotlin.math.roundToLong
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,7 +70,7 @@ fun DetailsScreen(id: Long, onBackClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Total:", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("R$ ${String.format("%.2f", atual.valor)}", style = MaterialTheme.typography.headlineSmall,
+                    Text(FieldFormatters.formatCents((atual.valor * 100.0).roundToLong()), style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -94,7 +96,7 @@ fun DetailsScreen(id: Long, onBackClick: () -> Unit) {
                                 val mensagem = Uri.encode(
                                     "Olá ${atual.cliente}, segue a proposta: ${atual.servico}, " +
                                         "quantidade ${atual.quantidade}, características: ${atual.caracteristicas}, " +
-                                        "valor R$ ${String.format("%.2f", atual.valor)}."
+                                        "valor ${FieldFormatters.formatCents((atual.valor * 100.0).roundToLong())}."
                                 )
                                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$telefone?text=$mensagem"))
                                 try { context.startActivity(intent) }

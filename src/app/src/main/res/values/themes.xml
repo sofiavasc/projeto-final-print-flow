@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Projetofinalprintflow" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.PrintFlow" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorPrimary">@color/printflow_primary</item>
+        <item name="android:colorAccent">@color/printflow_primary</item>
+        <item name="android:windowBackground">@color/printflow_background</item>
+    </style>
 </resources>

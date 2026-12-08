@@ -25,6 +25,8 @@ import br.edu.ifpe.projeto_final_print_flow.data.Orcamento
 import br.edu.ifpe.projeto_final_print_flow.data.repository.PrintFlowRepository
 import br.edu.ifpe.projeto_final_print_flow.ui.UiState
 import br.edu.ifpe.projeto_final_print_flow.ui.components.StatusBadge
+import br.edu.ifpe.projeto_final_print_flow.ui.format.FieldFormatters
+import kotlin.math.roundToLong
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -152,7 +154,7 @@ fun BudgetCard(orcamento: Orcamento, onClick: () -> Unit) {
                 Text(text = orcamento.cliente, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 Text(text = orcamento.servico, style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    text = "R$ ${String.format("%.2f", orcamento.valor)}",
+                    text = FieldFormatters.formatCents((orcamento.valor * 100.0).roundToLong()),
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )

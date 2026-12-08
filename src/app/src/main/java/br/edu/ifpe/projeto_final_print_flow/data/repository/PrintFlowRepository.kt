@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import br.edu.ifpe.projeto_final_print_flow.ui.format.FieldFormatters
 
 object PrintFlowStatus {
     const val PENDENTE = "Pendente"
@@ -50,7 +51,7 @@ class PrintFlowRepository(context: Context) {
             val u = usuario.trim()
             val e = email.trim()
             val s = senha.trim()
-            if (u.isBlank() || e.isBlank() || s.isBlank()) {
+            if (u.isBlank() || e.isBlank() || s.isBlank() || !FieldFormatters.isValidEmail(e)) {
                 return Result.success(false)
             }
             val login = database.loginDao().validar(u, e, s)
@@ -67,6 +68,9 @@ class PrintFlowRepository(context: Context) {
             val s = senha.trim()
             if (u.isBlank() || e.isBlank() || s.isBlank()) {
                 return Result.failure(IllegalArgumentException("Preencha todos os campos obrigatórios."))
+            }
+            if (!FieldFormatters.isValidEmail(e)) {
+                return Result.failure(IllegalArgumentException("Informe um e-mail válido."))
             }
             val existente = database.loginDao().buscarPorUsuarioOuEmail(u, e)
             if (existente != null) {
@@ -94,12 +98,30 @@ class PrintFlowRepository(context: Context) {
         descricaoServico: String = ""
     ): Result<Long> {
         return try {
+            val nomeClienteNormalizado = clienteNome.trim()
+            val telefoneNormalizado = FieldFormatters.normalizePhone(telefone)
+            val emailNormalizado = email.trim()
+            val nomeServicoNormalizado = nomeServico.trim()
+
+            if (nomeClienteNormalizado.isBlank() || nomeServicoNormalizado.isBlank()) {
+                return Result.failure(IllegalArgumentException("Preencha todos os campos obrigatórios."))
+            }
+            if (!FieldFormatters.isValidPhone(telefoneNormalizado)) {
+                return Result.failure(IllegalArgumentException("Telefone inválido."))
+            }
+            if (emailNormalizado.isNotBlank() && !FieldFormatters.isValidEmail(emailNormalizado)) {
+                return Result.failure(IllegalArgumentException("E-mail inválido."))
+            }
+            if (quantidade <= 0 || precoUnitario <= 0.0) {
+                return Result.failure(IllegalArgumentException("Quantidade ou preço inválido."))
+            }
+
             val clienteId = database.clienteDao().inserir(
-                Cliente(nome = clienteNome, telefone = telefone, email = email)
+                Cliente(nome = nomeClienteNormalizado, telefone = telefoneNormalizado, email = emailNormalizado)
             )
             val servicoId = database.servicoDao().inserir(
                 Servico(
-                    nome = nomeServico,
+                    nome = nomeServicoNormalizado,
                     descricao = descricaoServico.ifBlank { caracteristicas },
                     precoUnitario = precoUnitario,
                     unidade = "unidade"
@@ -108,8 +130,8 @@ class PrintFlowRepository(context: Context) {
             val valor = precoUnitario * quantidade
             val orcamentoId = database.orcamentoDao().inserir(
                 Orcamento(
-                    cliente = clienteNome,
-                    servico = nomeServico,
+                    cliente = nomeClienteNormalizado,
+                    servico = nomeServicoNormalizado,
                     quantidade = quantidade,
                     caracteristicas = caracteristicas,
                     valor = valor,
